@@ -18,11 +18,17 @@ export default async function handler(req, res) {
     const raw = await redis.zrange(`opera_pi:lb:${stepId}`, 0, 14, { withScores: true });
     const entries = [];
     for (let i = 0; i < raw.length; i += 2) {
-      try {
-        const parsed = JSON.parse(raw[i]);
-        entries.push({ ...parsed, timeMs: Number(raw[i + 1]) });
-      } catch {
-        entries.push({ handle: String(raw[i]), timeMs: Number(raw[i + 1]), dpm: 0, errors: 0 });
+      const item = raw[i];
+      const timeMs = Number(raw[i + 1]);
+      if (item && typeof item === 'object') {
+        entries.push({ ...item, timeMs });
+      } else {
+        try {
+          const parsed = JSON.parse(item);
+          entries.push({ ...parsed, timeMs });
+        } catch {
+          entries.push({ handle: String(item), timeMs, dpm: 0, errors: 0 });
+        }
       }
     }
     return res.status(200).json({ entries, fallback: false });
