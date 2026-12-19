@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pneuma">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OPERA π — FONTAINE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =====================================================================
+       FURINA PNEUMA (LIGHT) & OUSIA (DARK) PALETTE
+       Matched directly to her splash art:
+       - Porcelain White  : #f4f7fc
+       - Ice Periwinkle   : #dbe7f8
+       - Hydro Cyan       : #4fb3f6 / #3898ec
+       - Royal Cobalt     : #1f459e / #162f6e
+       - Brass Gold Trim  : #d4af63 / #e6c67c
+       ===================================================================== */
+    :root, [data-theme="pneuma"] {
+      --bg-page: #e8effa;
+      --surface: #f7faff;
+      --surface-alt: #dde7f7;
+      --border: #b3c7e6;
+      --border-strong: #5a96e3;
+      --ink: #162d66;
+      --ink-muted: #3f66b5;
+      --accent: #3182e0;
+      --accent-deep: #1b3f94;
+      --accent-soft: #6faef0;
+      --gold: #c9a14e;
+      --btn-text: #f7faff;
+      --shadow: rgba(22, 45, 102, 0.14);
+      --sky-a: #c3d5f0;
+      --sky-b: #6fa8e8;
+      --arch-fill: #3169cc;
+      --dome-fill: #1b3f94;
+      --cutout: #e8effa;
+    }
+
+    [data-theme="ousia"] {
+      --bg-page: #060b1c;
+      --surface: #0d1736;
+      --surface-alt: #13214a;
+      --border: #223873;
+      --border-strong: #67e8f9;
+      --ink: #f1f5f9;
+      --ink-muted: #93b4e6;
+      --accent: #67e8f9;
+      --accent-deep: #f3d285;
+      --accent-soft: #a5f3fc;
+      --gold: #f3d285;
+      --btn-text: #060b1c;
+      --shadow: rgba(2, 5, 16, 0.72);
+      --sky-a: #0a1430;
+      --sky-b: #16295c;
+      --arch-fill: #1b316b;
+      --dome-fill: #67e8f9;
+      --cutout: #060b1c;
+    }
+
+    /* Swap SVG model variants cleanly between Pneuma & Ousia */
+    [data-theme="pneuma"] .model-ousia { display: none !important; }
+    [data-theme="ousia"] .model-pneuma { display: none !important; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .font-display { font-family: 'Cinzel', serif; }
+    .font-mono-pi { font-family: 'Space Mono', monospace; }
+
+    /* Drifting Hydro bubbles & droplets */
+    .bubble-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -48px;
+      animation: floatUp linear infinite;
+      opacity: 0.36;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) scale(0.88); opacity: 0; }
+      15% { opacity: 0.38; }
+      85% { opacity: 0.3; }
+      100% { transform: translateY(-112vh) translateX(22px) scale(1.1); opacity: 0; }
+    }
+
+    /* Tactile feedback animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-now { animation: gentleShake 0.24s ease-in-out; }
+
+    @keyframes hydroPulse {
+      0% { box-shadow: 0 0 0 0 rgba(111, 161, 222, 0.55); }
+      100% { box-shadow: 0 0 0 18px rgba(111, 161, 222, 0); }
+    }
+    .flash-pulse { animation: hydroPulse 0.45s ease-out; }
+
+    /* Playbill Surfaces */
+    .playbill {
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      box-shadow: 0 12px 30px var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: var(--btn-text);
+      border: 1.5px solid var(--ink);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--btn-text);
+      border: 1.5px solid var(--accent);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-accent:hover { opacity: 0.9; }
+
+    .btn-ghost {
+      background-color: var(--surface-alt);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); }
+    .btn-ghost.active-pill {
+      background-color: var(--ink);
+      color: var(--btn-text);
+      border-color: var(--ink);
+    }
+
+    /* Digit slots */
+    .digit-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.92rem;
+      height: 2.55rem;
+      border-radius: 0.5rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.15rem;
+      transition: all 0.12s ease;
+    }
+    .digit-slot.slot-current {
+      border-color: var(--accent);
+      background-color: var(--surface-alt);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .digit-slot.slot-correct {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-text);
+    }
+    .digit-slot.slot-hidden {
+      color: var(--accent-soft);
+      background-color: var(--surface-alt);
+    }
+
+    @media (max-width: 640px) {
+      .digit-slot { min-width: 1.65rem; height: 2.3rem; font-size: 1rem; }
+      .key-btn { padding: 0.9rem 0.45rem; font-size: 1.15rem; }
+    }
+
+    /* Tactile Keypad */
+    .key-btn {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 0.65rem;
+      padding: 0.68rem 0.45rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 0 var(--border);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transition: transform 0.08s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    .key-btn:hover {
+      background-color: var(--accent);
+      color: var(--btn-text);
+      border-color: var(--accent);
+    }
+    .key-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .modal-overlay {
+      background-color: rgba(19, 37, 84, 0.52);
+      backdrop-filter: blur(2.5px);
+    }
+
+    .bookmark-notch {
+      border-right: 3px solid var(--gold);
+      padding-right: 2px;
+      margin-right: 2px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Drifting Hydro Bubbles Layer -->
+  <div id="bubbleLayer" class="bubble-layer" aria-hidden="true"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-8 flex flex-col gap-4">
+    <!-- Header Banner -->
+    <header class="playbill rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-center gap-3 sm:gap-4">
+        <!-- Inline SVG: Furina's Ornate Top Hat (Distinct Pneuma & Ousia Models) -->
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shrink-0"
+             style="background-color: var(--surface-alt); border: 1.5px solid var(--border-strong);">
+          <!-- PNEUMA MODEL (Light Mode) -->
+          <svg viewBox="0 0 110 106" class="model-pneuma w-14 h-14 sm:w-[70px] sm:h-[70px]" aria-hidden="true">
+            <path d="M14 28 L16 21 L18 28 L25 30 L18 32 L16 39 L14 32 L7 30 Z" fill="#c9a14e" />
+            <path d="M92 18 L93.6 13 L95.2 18 L100.5 19.6 L95.2 21.2 L93.6 26.5 L92 21.2 L86.8 19.6 Z" fill="#4fb3f6" />
+            <circle cx="88" cy="36" r="2.2" fill="#1b3f94" />
+            <g transform="rotate(-7 54 58)">
+              <path d="M71 42 Q88 18 98 22 Q90 36 74 47 Z" fill="#f7faff" stroke="#1b3f94" stroke-width="1.5" stroke-linejoin="round" />
+              <path d="M73 43 Q86 24 94 25" fill="none" stroke="#4fb3f6" stroke-width="1.4" stroke-linecap="round" />
+              <path d="M31 62 L35 23 C36 16 72 16 73 23 L77 62 Z" fill="#1b3f94" stroke="#122863" stroke-width="2" />
+              <path d="M41 20 L38 60 L45 60 L47 19 Z" fill="#3182e0" opacity="0.72" />
+              <path d="M61 20 L63 60 L69 60 L67 20 Z" fill="#4fb3f6" opacity="0.4" />
+              <!-- Gold crown filigree on rim -->
+              <path d="M35 24 L42 15 L49 23 L54 13 L59 23 L66 15 L73 24" fill="none" stroke="#d4af63" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="54,27 64,39 54,51 44,39" fill="#f7faff" stroke="#d4af63" stroke-width="2" />
+              <polygon points="54,31 60,39 54,47 48,39" fill="#3182e0" />
+              <circle cx="54" cy="39" r="2.8" fill="#f7faff" />
+              <rect x="30" y="54" width="48" height="9" rx="2" fill="#3182e0" />
+              <path d="M36 54 L41 54 L38 63 L33 63 Z" fill="#f7faff" opacity="0.78" />
+              <path d="M48 54 L53 54 L50 63 L45 63 Z" fill="#f7faff" opacity="0.78" />
+              <path d="M60 54 L65 54 L62 63 L57 63 Z" fill="#f7faff" opacity="0.78" />
+              <path d="M74 58 L91 48 L88 67 Z" fill="#4fb3f6" stroke="#1b3f94" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M74 58 L61 49 L64 66 Z" fill="#3182e0" stroke="#1b3f94" stroke-width="1.6" stroke-linejoin="round" />
+              <circle cx="74" cy="58" r="3.6" fill="#d4af63" stroke="#1b3f94" stroke-width="1.3" />
+              <ellipse cx="54" cy="65" rx="40" ry="9" fill="#1b3f94" />
+              <ellipse cx="54" cy="63.5" rx="33" ry="4.5" fill="none" stroke="#d4af63" stroke-width="1.4" />
+            </g>
+            <path d="M79 65 Q91 77 88 92 L82 84 L76 92 Q76 78 72 67" fill="#3182e0" stroke="#1b3f94" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M74 66 Q83 78 81 88" fill="none" stroke="#f7faff" stroke-width="1.2" opacity="0.85" />
+          </svg>
+
+          <!-- OUSIA MODEL (Dark Mode — High-Contrast Glowing Hydro & Gold) -->
+          <svg viewBox="0 0 110 106" class="model-ousia w-14 h-14 sm:w-[70px] sm:h-[70px]" aria-hidden="true">
+            <path d="M14 28 L16 21 L18 28 L25 30 L18 32 L16 39 L14 32 L7 30 Z" fill="#e6c67c" />
+            <path d="M92 18 L93.6 13 L95.2 18 L100.5 19.6 L95.2 21.2 L93.6 26.5 L92 21.2 L86.8 19.6 Z" fill="#52b3f7" />
+            <circle cx="88" cy="36" r="2.2" fill="#e6c67c" />
+            <g transform="rotate(-7 54 58)">
+              <!-- Luminous Ice Plume -->
+              <path d="M71 42 Q88 18 98 22 Q90 36 74 47 Z" fill="#eef4fc" stroke="#52b3f7" stroke-width="1.6" stroke-linejoin="round" />
+              <!-- Velvet Midnight Crown with Bright Rim -->
+              <path d="M31 62 L35 23 C36 16 72 16 73 23 L77 62 Z" fill="#0d1c45" stroke="#52b3f7" stroke-width="2" />
+              <path d="M41 20 L38 60 L45 60 L47 19 Z" fill="#1e3d82" opacity="0.9" />
+              <!-- Bright Gold Crown Spires -->
+              <path d="M35 24 L42 14 L49 23 L54 12 L59 23 L66 14 L73 24" fill="none" stroke="#e6c67c" stroke-width="2.4" stroke-linejoin="round" />
+              <circle cx="42" cy="14" r="1.8" fill="#52b3f7" />
+              <circle cx="54" cy="12" r="2.1" fill="#52b3f7" />
+              <circle cx="66" cy="14" r="1.8" fill="#52b3f7" />
+              <!-- Hydro Diamond Brooch -->
+              <polygon points="54,27 64,39 54,51 44,39" fill="#0a1430" stroke="#e6c67c" stroke-width="2" />
+              <polygon points="54,31 60,39 54,47 48,39" fill="#52b3f7" />
+              <circle cx="54" cy="39" r="2.8" fill="#eef4fc" />
+              <!-- Cyan Band & Bow -->
+              <rect x="30" y="54" width="48" height="9" rx="2" fill="#2c5bc2" stroke="#52b3f7" stroke-width="1" />
+              <path d="M74 58 L91 48 L88 67 Z" fill="#52b3f7" stroke="#eef4fc" stroke-width="1.2" stroke-linejoin="round" />
+              <path d="M74 58 L61 49 L64 66 Z" fill="#2c5bc2" stroke="#52b3f7" stroke-width="1.2" stroke-linejoin="round" />
+              <circle cx="74" cy="58" r="3.6" fill="#e6c67c" />
+              <ellipse cx="54" cy="65" rx="40" ry="9" fill="#0d1c45" stroke="#52b3f7" stroke-width="1.8" />
+              <ellipse cx="54" cy="63.5" rx="33" ry="4.5" fill="none" stroke="#e6c67c" stroke-width="1.4" />
+            </g>
+            <path d="M79 65 Q91 77 88 92 L82 84 L76 92 Q76 78 72 67" fill="#52b3f7" stroke="#eef4fc" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="flex items-start gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold tracking-[0.2em] uppercase px-2 py-0.5 rounded-full"
+                    style="background-color: var(--surface-alt); color: var(--ink); border: 1px solid var(--border);">
+                Fontaine · Opera Epiclese
+              </span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-wider mt-1 flex items-center gap-2"
+                style="color: var(--ink);">
+              <span>OPERA π</span>
+              <span style="color: var(--gold);">—</span>
+              <span>FONTAINE</span>
+            </h1>
+            <p class="text-xs sm:text-sm mt-0.5" style="color: var(--ink-muted);">
+              Post-7494 memorization stage &amp; cumulative trial ledger
+            </p>
+          </div>
+
+          <!-- Hydro Vision Emblem (Pneuma vs Ousia Swap) -->
+          <svg viewBox="0 0 64 64" class="model-pneuma hidden sm:block w-10 h-10 shrink-0 mt-1" aria-hidden="true">
+            <polygon points="32,3 59,32 32,61 5,32" fill="#dde7f7" stroke="#c9a14e" stroke-width="2.5" />
+            <polygon points="32,9 53,32 32,55 11,32" fill="none" stroke="#3182e0" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="15" fill="#f7faff" stroke="#1b3f94" stroke-width="2" />
+            <path d="M32 19 C38 28 41 33 41 38 A9 9 0 1 1 23 38 C23 33 26 28 32 19 Z" fill="#3182e0" />
+            <path d="M32 24 C35.5 29.5 37 33 37 36.5 A5 5 0 1 1 27 36.5 C27 33 28.5 29.5 32 24 Z" fill="#4fb3f6" />
+            <circle cx="29.5" cy="34" r="1.6" fill="#f7faff" />
+          </svg>
+          <svg viewBox="0 0 64 64" class="model-ousia hidden sm:block w-10 h-10 shrink-0 mt-1" aria-hidden="true">
+            <polygon points="32,3 59,32 32,61 5,32" fill="#0d1c45" stroke="#e6c67c" stroke-width="2.5" />
+            <polygon points="32,9 53,32 32,55 11,32" fill="none" stroke="#52b3f7" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="15" fill="#182e63" stroke="#52b3f7" stroke-width="2" />
+            <path d="M32 19 C38 28 41 33 41 38 A9 9 0 1 1 23 38 C23 33 26 28 32 19 Z" fill="#52b3f7" />
+            <circle cx="29.5" cy="34" r="1.8" fill="#eef4fc" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Header Utility Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="themeToggleBtn" class="btn-accent rounded-xl px-3.5 py-2 text-xs font-bold tracking-wide" title="Shortcut: O">
+          Mode: Pneuma
+        </button>
+        <button id="openSettingsBtn" class="btn-ghost rounded-xl px-3.5 py-2 text-xs font-bold tracking-wide flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         THEATRICAL MODE SWITCHER: Rehearsal | Grand Trial | Court Records
+         ================================================================= -->
+    <nav class="playbill rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <!-- Fountain of Lucine & Salon Solitaire Crown SVG -->
+        <svg viewBox="0 0 44 38" class="w-9 h-8 shrink-0" aria-hidden="true">
+          <!-- Fountain tiers -->
+          <path d="M6 34 H38 L34 28 H10 Z" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.6" />
+          <path d="M12 28 H32 L29 22 H15 Z" fill="var(--accent)" opacity="0.35" stroke="var(--accent)" stroke-width="1.4" />
+          <!-- Water arcs -->
+          <path d="M22 22 Q13 10 8 24 M22 22 Q31 10 36 24" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M22 22 V9" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Crown jewel finial -->
+          <polygon points="22,3 26,8 22,12 18,8" fill="var(--gold)" />
+        </svg>
+        <div>
+          <div class="font-display text-sm font-bold tracking-wider" style="color: var(--ink);">
+            Select Chamber
+          </div>
+          <div class="text-[11px]" style="color: var(--ink-muted);">
+            Bookmark at digit <b id="hdrBookmarkVal">60</b> · press <b>M</b> to bump
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <button id="tabRehearsalBtn" class="btn-ghost active-pill flex-1 sm:flex-initial rounded-xl px-4 py-2 text-xs sm:text-sm font-display font-bold tracking-wider">
+          Rehearsal
+        </button>
+        <button id="tabTrialBtn" class="btn-ghost flex-1 sm:flex-initial rounded-xl px-4 py-2 text-xs sm:text-sm font-display font-bold tracking-wider">
+          Grand Trial
+        </button>
+        <button id="tabRecordsBtn" class="btn-ghost flex-1 sm:flex-initial rounded-xl px-4 py-2 text-xs sm:text-sm font-display font-bold tracking-wider">
+          Court Records
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================
+         TAB 1: REHEARSAL (Practice 16-digit blocks starting after ...97494)
+         ================================================================= -->
+    <main id="rehearsalView" class="flex flex-col gap-4">
+      <div id="rehearsalCard" class="playbill rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4"
+             style="border-bottom: 1.5px solid var(--border);">
+          <div class="flex items-center gap-3">
+            <!-- Oratrice Mécanique Scales of Justice SVG -->
+            <svg viewBox="0 0 48 48" class="w-10 h-10 shrink-0 hidden sm:block" aria-hidden="true">
+              <circle cx="24" cy="24" r="21" fill="var(--surface-alt)" stroke="var(--gold)" stroke-width="1.8" />
+              <line x1="24" y1="10" x2="24" y2="36" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" />
+              <line x1="12" y1="16" x2="36" y2="16" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" />
+              <path d="M12 16 L8 25 H16 Z" fill="var(--accent)" opacity="0.7" stroke="var(--gold)" stroke-width="1.2" />
+              <path d="M36 16 L32 25 H40 Z" fill="var(--accent)" opacity="0.7" stroke="var(--gold)" stroke-width="1.2" />
+              <polygon points="24,6 27,10 24,14 21,10" fill="var(--accent)" />
+              <path d="M17 36 H31" stroke="var(--gold)" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-[0.18em]" style="color: var(--ink-muted);">
+                Active 16-Digit Rehearsal
+              </div>
+              <div class="flex flex-wrap items-baseline gap-2 mt-1">
+                <span class="text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg"
+                      style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+                  Anchor: <span id="rehearsalAnchorText">...97494</span>
+                </span>
+                <span id="rehearsalRangeBadge" class="text-xs sm:text-sm font-bold px-2.5 py-1 rounded-lg"
+                      style="background-color: var(--accent); color: var(--btn-text);">
+                  Decimal Digits 61–76
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="jumpStartBtn" class="btn-ghost rounded-xl px-3 py-2 text-xs font-bold">From Digit 1</button>
+            <button id="jumpAnchorBtn" class="btn-ghost rounded-xl px-3 py-2 text-xs font-bold">From ...97494</button>
+            <button id="prevChunkBtn" class="btn-ghost rounded-xl px-3 py-2 text-xs font-bold">← Prev 16</button>
+            <button id="nextChunkBtn" class="btn-primary rounded-xl px-3 py-2 text-xs font-bold">Next 16 →</button>
+          </div>
+        </div>
+
+        <!-- Stage Visibility Controls: Study / Curtain / Blind -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider mr-1">Stage:</span>
+            <button data-stage="study" class="stage-btn btn-ghost active-pill rounded-lg px-3 py-1.5 text-xs font-bold">Study (All 16)</button>
+            <button data-stage="curtain" class="stage-btn btn-ghost rounded-lg px-3 py-1.5 text-xs font-bold">Curtain (First 4)</button>
+            <button data-stage="blind" class="stage-btn btn-ghost rounded-lg px-3 py-1.5 text-xs font-bold">Blind (Hold Space)</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="advanceCurtainBtn" class="btn-accent rounded-xl px-4 py-2 text-xs font-bold tracking-wide">
+              Advance to Curtain →
+            </button>
+            <button id="peekHoldBtn" class="btn-accent rounded-xl px-4 py-2 text-xs font-bold tracking-wide hidden">
+              Hold to Peek (Space)
+            </button>
+            <button id="resetRehearsalBtn" class="btn-ghost rounded-xl px-3 py-2 text-xs font-bold">Reset</button>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+          <div id="rehearsalProgressBar" class="h-full transition-all duration-150" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+
+        <!-- 16-Digit Interactive Slots -->
+        <div class="rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-3"
+             style="background-color: var(--surface-alt); border: 1.5px solid var(--border-strong);">
+          <div id="rehearsalDigitsContainer" class="flex flex-wrap justify-center gap-y-3 gap-x-1.5 sm:gap-x-2"></div>
+          <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-bold mt-2">
+            <span>Progress: <span id="rehearsalProgressText">0 / 16</span></span>
+            <span>Errors: <span id="rehearsalErrorText">0</span></span>
+            <span id="rehearsalStatusMsg" style="color: var(--ink-muted);">Type digits 0–9 or tap the keypad</span>
+          </div>
+        </div>
+
+        <div id="rehearsalKeypadWrap" class="grid grid-cols-5 sm:grid-cols-10 gap-2 pt-1"></div>
+      </div>
+    </main>
+
+    <!-- =================================================================
+         TAB 2: GRAND TRIAL (Strict Hidden-Digit Cumulative Runs from 3.)
+         ================================================================= -->
+    <main id="trialView" class="hidden flex-col gap-4">
+      <div id="trialCard" class="playbill rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
+
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4"
+             style="border-bottom: 1.5px solid var(--border);">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Clockwork Meka Gear Emblem -->
+            <svg viewBox="0 0 36 36" class="w-7 h-7 shrink-0 hidden sm:block" aria-hidden="true">
+              <circle cx="18" cy="18" r="10" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="4 3" />
+              <circle cx="18" cy="18" r="6" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.8" />
+              <circle cx="18" cy="18" r="2.2" fill="var(--gold)" />
+            </svg>
+            <label for="stepSelect" class="text-xs font-bold uppercase tracking-wider">Trial:</label>
+            <select id="stepSelect" class="rounded-xl px-3 py-2 text-xs font-bold"
+                    style="background-color: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border-strong);">
+            </select>
+            <label class="flex items-center gap-1.5 text-xs font-bold px-2.5 py-2 rounded-xl cursor-pointer"
+                   style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+              <input id="strictModeCheck" type="checkbox" checked class="accent-[#4a7ee5]" />
+              Strict Hidden (•)
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="playerHandleInput" type="text" maxlength="16" placeholder="Performer Name"
+                   class="rounded-xl px-3 py-2 text-xs font-bold w-40"
+                   style="background-color: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border);" />
+            <button id="bumpMarkBtn" class="btn-ghost rounded-xl px-3 py-2 text-xs font-bold" title="Shortcut: M">Bump Mark</button>
+            <button id="restartTrialBtn" class="btn-primary rounded-xl px-4 py-2 text-xs font-bold" title="Shortcut: Tab + Enter">Restart</button>
+          </div>
+        </div>
+
+        <!-- Telemetry HUD -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl p-3 text-center" style="background-color: var(--surface-alt); border: 1.5px solid var(--border);">
+            <div class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--ink-muted);">Time</div>
+            <div id="hudTime" class="text-xl sm:text-2xl font-bold mt-0.5">0.000s</div>
+          </div>
+          <div class="rounded-xl p-3 text-center" style="background-color: var(--surface-alt); border: 1.5px solid var(--border);">
+            <div class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--ink-muted);">Digits</div>
+            <div id="hudDigits" class="text-xl sm:text-2xl font-bold mt-0.5">0 / 15</div>
+          </div>
+          <div class="rounded-xl p-3 text-center" style="background-color: var(--surface-alt); border: 1.5px solid var(--border);">
+            <div class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--ink-muted);">Live DPM</div>
+            <div id="hudDpm" class="text-xl sm:text-2xl font-bold mt-0.5">0</div>
+          </div>
+          <div class="rounded-xl p-3 text-center" style="background-color: var(--surface-alt); border: 1.5px solid var(--border);">
+            <div class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--ink-muted);">Personal Best</div>
+            <div id="hudPb" class="text-xl sm:text-2xl font-bold mt-0.5">—</div>
+          </div>
+        </div>
+
+        <!-- Ghost PB Pacer Bar -->
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between text-[11px] font-bold">
+            <span>Ghost PB Pacer</span>
+            <span id="pacerLabel">No PB recorded for this trial</span>
+          </div>
+          <div class="relative w-full h-3 rounded-full overflow-hidden"
+               style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+            <div id="runProgressBar" class="h-full transition-all duration-75" style="width: 0%; background-color: var(--accent);"></div>
+            <div id="ghostPacerMarker" class="absolute top-0 bottom-0 w-1.5 hidden"
+                 style="left: 0%; background-color: var(--ink);"></div>
+          </div>
+        </div>
+
+        <!-- Live Per-Block Split Chips -->
+        <div id="splitsRow" class="flex flex-wrap gap-2"></div>
+
+        <!-- Cumulative Hidden Digit Stage -->
+        <div class="rounded-2xl p-4 sm:p-6 flex flex-col gap-3"
+             style="background-color: var(--surface-alt); border: 1.5px solid var(--border-strong);">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span>Prefix: <span class="px-1.5 py-0.5 rounded" style="background-color: var(--surface); border: 1px solid var(--border);">3.</span></span>
+            <span>Errors: <span id="trialErrorCount">0</span></span>
+          </div>
+          <div id="trialDigitsDisplay"
+               class="rounded-xl p-4 text-lg sm:text-xl font-bold tracking-wider break-all min-h-[5.5rem] leading-relaxed"
+               style="background-color: var(--surface); border: 1.5px solid var(--border);">
+          </div>
+          <div class="text-xs font-bold text-center" id="trialHintMsg" style="color: var(--ink-muted);">
+            Timer starts automatically on your first digit keystroke
+          </div>
+        </div>
+
+        <div id="trialKeypadWrap" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
+      </div>
+    </main>
+
+    <!-- =================================================================
+         TAB 3: COURT RECORDS (Leaderboard + Cumulative Personal Ledger)
+         ================================================================= -->
+    <main id="recordsView" class="hidden flex-col gap-4">
+      <div class="playbill rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2" style="border-bottom: 1.5px solid var(--border);">
+          <div class="flex items-center gap-2.5">
+            <!-- Salon Solitaire Teacup Mini-Emblem -->
+            <svg viewBox="0 0 36 36" class="w-7 h-7 shrink-0" aria-hidden="true">
+              <path d="M6 12 H26 V20 C26 25 22 28 16 28 C10 28 6 25 6 20 Z" fill="#6fa1de" stroke="#2850ac" stroke-width="2" />
+              <path d="M26 15 H29 C31.5 15 32 17 32 18.5 C32 20.5 30.5 22 28.5 22 H25.5" fill="none" stroke="#2850ac" stroke-width="2" />
+              <path d="M4 30 H28" stroke="#2850ac" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M12 7 Q13 4 12 2 M18 7 Q19 4 18 2" fill="none" stroke="#4a7ee5" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <h2 class="font-display text-lg font-bold tracking-wider">Court Standings</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="recordsStepSelect" class="rounded-xl px-2.5 py-1.5 text-xs font-bold"
+                    style="background-color: var(--surface-alt); color: var(--ink); border: 1.5px solid var(--border);">
+            </select>
+            <span id="recordsScopeBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full"
+                  style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+              Stage Ledger
+            </span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl" style="border: 1.5px solid var(--border);">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead style="background-color: var(--surface-alt);">
+              <tr>
+                <th class="px-3 py-2.5 font-display font-bold">Rank</th>
+                <th class="px-3 py-2.5 font-display font-bold">Performer</th>
+                <th class="px-3 py-2.5 font-display font-bold">Time</th>
+                <th class="px-3 py-2.5 font-display font-bold">DPM</th>
+                <th class="px-3 py-2.5 font-display font-bold">Errors</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardTableBody" style="background-color: var(--surface);"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Personal Cumulative Record Ledger -->
+      <div class="playbill rounded-2xl p-4 sm:p-6 flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <!-- Salon Solitaire Droplet/Seahorse Mini-Emblem -->
+          <svg viewBox="0 0 32 36" class="w-6 h-6 shrink-0" aria-hidden="true">
+            <path d="M16 3 C23 13 27 18 27 23 A11 11 0 1 1 5 23 C5 18 9 13 16 3 Z" fill="#4a7ee5" stroke="#2850ac" stroke-width="2" />
+            <circle cx="13" cy="21" r="2.2" fill="#cad6e8" />
+          </svg>
+          <h3 class="font-display text-base font-bold tracking-wider">Personal Cumulative Records</h3>
+        </div>
+        <div id="personalRecordsList" class="flex flex-col gap-2 text-xs"></div>
+      </div>
+    </main>
+
+    <!-- Compact Shortcut Footer Bar -->
+    <div class="playbill rounded-xl px-4 py-2.5 text-[11px] font-bold flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5"
+         style="color: var(--ink-muted);">
+      <span><b>0–9</b> type</span>
+      <span id="peekShortcutHint" class="hidden"><b>Space</b> peek digits</span>
+      <span><b>Tab + Enter</b> restart trial</span>
+      <span><b>O</b> Pneuma / Ousia</span>
+      <span><b>M</b> bump bookmark</span>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       LAYERED OPERA EPICLESE & FONTAINE AQUEDUCT SKYLINE (INLINE SVG)
+       With rose windows, vaulted arches, fountains & Hydro ripples
+       ================================================================= -->
+  <div class="fontaine-skyline mt-auto" aria-hidden="true">
+    <svg viewBox="0 0 1440 210" class="w-full h-28 sm:h-40 md:h-48 block" preserveAspectRatio="xMidYMax slice">
+      <!-- Distant sky wave -->
+      <path d="M0 210 L0 132 Q360 76 720 116 T1440 100 L1440 210 Z" fill="var(--sky-a)" />
+      <!-- Left & Right Fontaine Aqueducts -->
+      <g fill="var(--sky-b)">
+        <rect x="0" y="124" width="380" height="86" />
+        <rect x="1060" y="124" width="380" height="86" />
+      </g>
+      <g fill="var(--cutout)">
+        <path d="M36 210 L36 164 A24 24 0 0 1 84 164 L84 210 Z" />
+        <path d="M114 210 L114 164 A24 24 0 0 1 162 164 L162 210 Z" />
+        <path d="M192 210 L192 164 A24 24 0 0 1 240 164 L240 210 Z" />
+        <path d="M270 210 L270 164 A24 24 0 0 1 318 164 L318 210 Z" />
+        <path d="M1122 210 L1122 164 A24 24 0 0 1 1170 164 L1170 210 Z" />
+        <path d="M1200 210 L1200 164 A24 24 0 0 1 1248 164 L1248 210 Z" />
+        <path d="M1278 210 L1278 164 A24 24 0 0 1 1326 164 L1326 210 Z" />
+        <path d="M1356 210 L1356 164 A24 24 0 0 1 1404 164 L1404 210 Z" />
+      </g>
+
+      <!-- Twin Courtyard Fountain Plumes -->
+      <g fill="none" stroke="#cad6e8" stroke-width="2" opacity="0.72">
+        <path d="M405 186 Q405 150 385 154" />
+        <path d="M405 186 Q405 150 425 154" />
+        <path d="M1035 186 Q1035 150 1015 154" />
+        <path d="M1035 186 Q1035 150 1055 154" />
+      </g>
+
+      <!-- Opera Epiclese Facade -->
+      <rect x="440" y="106" width="560" height="104" fill="var(--arch-fill)" />
+      <!-- Flanking Cupolas -->
+      <path d="M472 106 A42 38 0 0 1 556 106 Z" fill="var(--dome-fill)" />
+      <path d="M884 106 A42 38 0 0 1 968 106 Z" fill="var(--dome-fill)" />
+      <!-- Grand Central Dome -->
+      <path d="M568 108 A152 96 0 0 1 872 108 Z" fill="var(--dome-fill)" />
+      <path d="M614 108 A106 68 0 0 1 826 108 Z" fill="var(--arch-fill)" opacity="0.52" />
+      <!-- Spire -->
+      <rect x="716" y="14" width="8" height="22" fill="var(--dome-fill)" />
+      <circle cx="720" cy="11" r="5" fill="var(--sky-b)" />
+      <!-- Central Rose Window -->
+      <circle cx="720" cy="138" r="22" fill="var(--cutout)" stroke="var(--dome-fill)" stroke-width="3" />
+      <circle cx="720" cy="138" r="14" fill="none" stroke="var(--arch-fill)" stroke-width="2" />
+      <path d="M720 116 V160 M698 138 H742 M704 122 L736 154 M736 122 L704 154" stroke="var(--arch-fill)" stroke-width="1.5" />
+      <!-- Floating Fontaine Hydro Research Cube (Left) -->
+      <g opacity="0.68">
+        <rect x="200" y="34" width="38" height="38" rx="4" fill="var(--sky-b)" stroke="var(--dome-fill)" stroke-width="1.5" />
+        <rect x="208" y="42" width="22" height="22" rx="2" fill="none" stroke="var(--gold)" stroke-width="1.2" />
+      </g>
+      <!-- Court of Fontaine Clocktower Spire (Right) -->
+      <g>
+        <rect x="1194" y="54" width="32" height="72" fill="var(--arch-fill)" />
+        <polygon points="1188,54 1210,18 1232,54" fill="var(--dome-fill)" />
+        <circle cx="1210" cy="76" r="8" fill="var(--cutout)" stroke="var(--gold)" stroke-width="2" />
+        <path d="M1210 70 V76 L1214 78" fill="none" stroke="var(--gold)" stroke-width="1.4" stroke-linecap="round" />
+      </g>
+      <!-- Vaulted Facade Arches -->
+      <g fill="var(--cutout)">
+        <rect x="598" y="138" width="24" height="48" rx="12" />
+        <rect x="646" y="132" width="26" height="54" rx="13" />
+        <rect x="768" y="132" width="26" height="54" rx="13" />
+        <rect x="818" y="138" width="24" height="48" rx="12" />
+      </g>
+      <!-- Waterline Ripples -->
+      <path d="M0 176 Q180 162 360 176 T720 176 T1080 176 T1440 176 L1440 210 L0 210 Z" fill="var(--sky-b)" opacity="0.7" />
+      <path d="M0 190 Q180 178 360 190 T720 190 T1080 190 T1440 190 L1440 210 L0 210 Z" fill="var(--dome-fill)" opacity="0.95" />
+    </svg>
+  </div>
+
+  <!-- =================================================================
+       PLAYBILL VERDICT MODAL (ACQUITTED / SUSTAINED / CONTEMPT OF COURT)
+       ================================================================= -->
+  <div id="verdictModal" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="playbill rounded-2xl max-w-md w-full p-6 flex flex-col items-center text-center gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Crown emblem -->
+        <svg viewBox="0 0 40 32" class="w-7 h-6" aria-hidden="true">
+          <path d="M4 26 L7 8 L15 16 L20 4 L25 16 L33 8 L36 26 Z" fill="#4a7ee5" stroke="#2850ac" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+        <!-- Hydro Vision emblem -->
+        <svg viewBox="0 0 64 64" class="w-14 h-14" aria-hidden="true">
+          <polygon points="32,3 59,32 32,61 5,32" fill="#a3b9df" stroke="#2850ac" stroke-width="2.5" />
+          <circle cx="32" cy="32" r="19" fill="#edf2fa" stroke="#4a7ee5" stroke-width="2" />
+          <path d="M32 19 C38 28 41 33 41 38 A9 9 0 1 1 23 38 C23 33 26 28 32 19 Z" fill="#4a7ee5" />
+        </svg>
+        <!-- Teacup emblem -->
+        <svg viewBox="0 0 36 36" class="w-7 h-7" aria-hidden="true">
+          <path d="M6 12 H26 V20 C26 25 22 28 16 28 C10 28 6 25 6 20 Z" fill="#6fa1de" stroke="#2850ac" stroke-width="2" />
+          <path d="M4 30 H28" stroke="#2850ac" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-[0.2em]" style="color: var(--ink-muted);">
+          Oratrice Mécanique d'Analyse Cardinale
+        </div>
+        <h2 id="verdictTitle" class="font-display text-2xl font-extrabold tracking-wider mt-1">
+          ACQUITTED
+        </h2>
+        <p id="verdictSubtitle" class="text-xs font-bold mt-1" style="color: var(--ink-muted);"></p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 w-full">
+        <div class="rounded-xl p-2.5" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+          <div class="text-[10px] font-bold uppercase" style="color: var(--ink-muted);">Time</div>
+          <div id="verdictTime" class="text-sm font-bold">0.000s</div>
+        </div>
+        <div class="rounded-xl p-2.5" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+          <div class="text-[10px] font-bold uppercase" style="color: var(--ink-muted);">DPM</div>
+          <div id="verdictDpm" class="text-sm font-bold">0</div>
+        </div>
+        <div class="rounded-xl p-2.5" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+          <div class="text-[10px] font-bold uppercase" style="color: var(--ink-muted);">Errors</div>
+          <div id="verdictErrors" class="text-sm font-bold">0</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2 w-full pt-1">
+        <button id="copyPlaybillBtn" class="btn-accent rounded-xl px-4 py-2 text-xs font-bold">Copy Playbill</button>
+        <button id="verdictRetryBtn" class="btn-primary rounded-xl px-5 py-2 text-xs font-bold">Retry Trial</button>
+        <button id="verdictCloseBtn" class="btn-ghost rounded-xl px-4 py-2 text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       SETTINGS MODAL (No Vercel/API references)
+       ================================================================= -->
+  <div id="settingsModal" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="playbill rounded-2xl max-w-md w-full p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between pb-2" style="border-bottom: 1.5px solid var(--border);">
+        <h3 class="font-display text-lg font-bold tracking-wider">Stage Settings</h3>
+        <button id="closeSettingsBtn" class="btn-ghost rounded-lg px-2.5 py-1 text-xs font-bold">Close</button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs font-bold">
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background-color: var(--surface-alt);">
+          <span>Show On-Screen 0–9 Keypad</span>
+          <input id="toggleKeypad" type="checkbox" checked class="accent-[#4a7ee5]" />
+        </label>
+
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background-color: var(--surface-alt);">
+          <span>Chunk Spacing (4-4-4-4 vs 16)</span>
+          <select id="chunkSpacingSelect" class="rounded-lg px-2 py-1"
+                  style="background-color: var(--surface); border: 1px solid var(--border); color: var(--ink);">
+            <option value="4">4-4-4-4</option>
+            <option value="16">Continuous 16</option>
+          </select>
+        </label>
+
+        <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl" style="background-color: var(--surface-alt);">
+          <span>Soundless Visual Flash on Finish</span>
+          <input id="toggleVisualFlash" type="checkbox" checked class="accent-[#4a7ee5]" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner"
+       class="fixed bottom-4 right-4 z-50 hidden rounded-xl px-4 py-2.5 text-xs font-bold shadow-lg"
+       style="background-color: var(--ink); color: var(--btn-text); border: 1.5px solid var(--border-strong);">
+  </div>
+
+  <script>
+    /* Exact Pi decimals (index 0 is '1' in 3.14159..., index 58 is '4' ending "...97494") */
+    const PI_DECIMALS =
+      "14159265358979323846264338327950288419716939937510582097494" +
+      "4459230781640628620899862803482534211706798214808651328230" +
+      "6647093844609550582231725359408128481117450284102701938521" +
+      "1055596446229489549303819644288109756659334461284756482337" +
+      "8678316527120190914564856692346034861045432664821339360726" +
+      "0249141273724587006606315588174881520920962829254091715364" +
+      "3678925903600113305305488204665213841469519415116094330572" +
+      "7036575959195309218611738193261179310511854807446237996274" +
+      "9567351885752724891227938183011949129833673362440656643086";
+
+    // Cumulative Grand Trial progression matching exact user sequence
+    const TRIAL_STEPS = [
+      { id: 1, label: "Act I · 3.141592653589793 (15 dec)", decLen: 15 },
+      { id: 2, label: "Act II · ...238462643383 (27 dec)", decLen: 27 },
+      { id: 3, label: "Act III · ...2795028841971693 (43 dec)", decLen: 43 },
+      { id: 4, label: "Act IV · ...9937510582097494 (59 dec)", decLen: 59 },
+      { id: 5, label: "Act V · +16 after 7494 (75 dec)", decLen: 75 },
+      { id: 6, label: "Act VI · +32 after 7494 (91 dec)", decLen: 91 },
+      { id: 7, label: "Act VII · +48 after 7494 (107 dec)", decLen: 107 },
+      { id: 8, label: "Act VIII · +64 after 7494 (123 dec)", decLen: 123 }
+    ];
+
+    const STORAGE_KEY = "opera_pi_fontaine_v2";
+    const defaultSettings = { showKeypad: true, chunkSpacing: 4, visualFlash: true, theme: "pneuma" };
+
+    let activeTab = "rehearsal"; // "rehearsal" | "trial" | "records"
+    let settings = { ...defaultSettings };
+    let records = [];
+    let bookmark = 60;
+
+    // Rehearsal state (default starts right after ...97494, but can go back to digit 1)
+    const ANCHOR_END_INDEX = 59;
+    let chunkStart = ANCHOR_END_INDEX;
+    let rehearsalStage = "study"; // "study" | "curtain" | "blind"
+    let rehearsalTyped = [];
+    let rehearsalErrors = 0;
+    let isPeeking = false;
+
+    // Grand Trial state
+    let trialStepId = 1;
+    let trialTyped = "";
+    let trialErrors = 0;
+    let trialStartTime = null;
+    let lastSplitTime = null;
+    let splits = [];
+    let trialRafId = null;
+    let trialDone = false;
+    let lastVerdictSummary = "";
+    let tabPressedAt = 0;
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.settings) settings = { ...defaultSettings, ...parsed.settings };
+        if (Array.isArray(parsed.records)) records = parsed.records;
+        if (typeof parsed.bookmark === "number") bookmark = parsed.bookmark;
+      } catch (e) {
+        console.warn("Storage load failed:", e);
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ settings, records, bookmark }));
+      } catch (e) {
+        console.warn("Storage save failed:", e);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function applyTheme(theme) {
+      settings.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("themeToggleBtn").textContent =
+        theme === "pneuma" ? "Mode: Pneuma" : "Mode: Ousia";
+      saveStorage();
+    }
+
+    function spawnBubbles() {
+      const layer = document.getElementById("bubbleLayer");
+      layer.innerHTML = "";
+      const colors = ["#a3b9df", "#6fa1de", "#4a7ee5"];
+      for (let i = 0; i < 18; i++) {
+        const wrap = document.createElement("div");
+        wrap.className = "bubble";
+        const size = 10 + Math.random() * 14;
+        wrap.style.left = `${Math.random() * 96}%`;
+        wrap.style.animationDuration = `${11 + Math.random() * 14}s`;
+        wrap.style.animationDelay = `-${Math.random() * 14}s`;
+        const col = colors[i % colors.length];
+        wrap.innerHTML = i % 2 === 0
+          ? `<svg width="${size}" height="${size * 1.35}" viewBox="0 0 20 27" fill="none"><path d="M10 1 C15 9 19 13.5 19 18 A9 9 0 1 1 1 18 C1 13.5 5 9 10 1 Z" fill="${col}" /></svg>`
+          : `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="${col}" stroke-width="2" /><circle cx="9" cy="9" r="2" fill="#cad6e8" /></svg>`;
+        layer.appendChild(wrap);
+      }
+    }
+
+    function buildKeypad(id, handler) {
+      const wrap = document.getElementById(id);
+      wrap.innerHTML = "";
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"].forEach((d) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "key-btn";
+        b.textContent = d;
+        b.addEventListener("click", () => handler(d));
+        wrap.appendChild(b);
+      });
+    }
+
+    function applySettingsUI() {
+      const rPad = document.getElementById("rehearsalKeypadWrap");
+      const tPad = document.getElementById("trialKeypadWrap");
+      if (rPad) rPad.style.display = settings.showKeypad ? "" : "none";
+      if (tPad) tPad.style.display = settings.showKeypad ? "" : "none";
+
+      const tk = document.getElementById("toggleKeypad");
+      if (tk) tk.checked = settings.showKeypad;
+
+      const cs = document.getElementById("chunkSpacingSelect");
+      if (cs) cs.value = String(settings.chunkSpacing);
+
+      const tv = document.getElementById("toggleVisualFlash");
+      if (tv) tv.checked = settings.visualFlash;
+
+      const bm = document.getElementById("hdrBookmarkVal");
+      if (bm) bm.textContent = String(bookmark);
+
+      renderRehearsalDigits();
+      renderTrialStage();
+    }
+
+    function getRehearsalStart() {
+      return chunkStart;
+    }
+
+    function getRehearsalChunk() {
+      const start = getRehearsalStart();
+      return PI_DECIMALS.slice(start, start + 16);
+    }
+
+    function updateRehearsalStageUI() {
+      const isStudy = rehearsalStage === "study";
+      const inRehearsal = activeTab === "rehearsal";
+      const peekBtn = document.getElementById("peekHoldBtn");
+      const advanceBtn = document.getElementById("advanceCurtainBtn");
+      const peekHint = document.getElementById("peekShortcutHint");
+
+      document.querySelectorAll(".stage-btn").forEach((b) => {
+        b.classList.toggle("active-pill", b.dataset.stage === rehearsalStage);
+      });
+
+      if (isStudy) {
+        peekBtn.classList.add("hidden");
+        advanceBtn.classList.remove("hidden");
+        isPeeking = false;
+      } else {
+        peekBtn.classList.remove("hidden");
+        advanceBtn.classList.add("hidden");
+      }
+
+      if (peekHint) {
+        peekHint.classList.toggle("hidden", !inRehearsal || isStudy);
+      }
+
+      const prevBtn = document.getElementById("prevChunkBtn");
+      if (prevBtn) {
+        const atStart = chunkStart <= 0;
+        prevBtn.disabled = atStart;
+        prevBtn.style.opacity = atStart ? "0.45" : "";
+        prevBtn.style.cursor = atStart ? "not-allowed" : "";
+      }
+    }
+
+    /* ---------------- REHEARSAL ---------------- */
+    function renderRehearsalDigits() {
+      const start = getRehearsalStart();
+      const chunk = getRehearsalChunk();
+      const anchorDigits = start === 0 ? "3." : `...${PI_DECIMALS.slice(Math.max(0, start - 5), start)}`;
+      const anchorEl = document.getElementById("rehearsalAnchorText");
+      if (anchorEl) anchorEl.textContent = anchorDigits;
+
+      const rangeEl = document.getElementById("rehearsalRangeBadge");
+      if (rangeEl) rangeEl.textContent = `Decimal Digits ${start + 1}–${start + chunk.length}`;
+
+      const container = document.getElementById("rehearsalDigitsContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      for (let i = 0; i < chunk.length; i++) {
+        if (settings.chunkSpacing === 4 && i > 0 && i % 4 === 0) {
+          const spacer = document.createElement("span");
+          spacer.className = "w-2 sm:w-3 inline-block";
+          container.appendChild(spacer);
+        }
+
+        const slot = document.createElement("span");
+        slot.className = "digit-slot";
+        const isTyped = i < rehearsalTyped.length;
+        const isCurrent = i === rehearsalTyped.length;
+
+        let visible = false;
+        if (isTyped || isPeeking || rehearsalStage === "study") {
+          visible = true;
+        } else if (rehearsalStage === "curtain" && i < 4) {
+          visible = true;
+        }
+
+        if (isTyped) {
+          slot.classList.add("slot-correct");
+          slot.textContent = rehearsalTyped[i];
+        } else if (visible) {
+          if (isCurrent) slot.classList.add("slot-current");
+          slot.textContent = chunk[i];
+        } else {
+          slot.classList.add("slot-hidden");
+          if (isCurrent) slot.classList.add("slot-current");
+          slot.textContent = "•";
+        }
+        container.appendChild(slot);
+      }
+
+      const prog = rehearsalTyped.length;
+      const pct = chunk.length ? (prog / chunk.length) * 100 : 0;
+      document.getElementById("rehearsalProgressBar").style.width = `${pct}%`;
+      document.getElementById("rehearsalProgressText").textContent = `${prog} / ${chunk.length}`;
+      document.getElementById("rehearsalErrorText").textContent = String(rehearsalErrors);
+    }
+
+    function resetRehearsal() {
+      rehearsalTyped = [];
+      rehearsalErrors = 0;
+      isPeeking = false;
+      document.getElementById("rehearsalStatusMsg").textContent = "Type digits 0–9 or tap the keypad";
+      renderRehearsalDigits();
+    }
+
+    function handleRehearsalInput(digit) {
+      if (!/^[0-9]$/.test(digit)) return;
+      const chunk = getRehearsalChunk();
+      if (rehearsalTyped.length >= chunk.length) return;
+
+      const expected = chunk[rehearsalTyped.length];
+      if (digit === expected) {
+        rehearsalTyped.push(digit);
+        renderRehearsalDigits();
+
+        if (rehearsalTyped.length === chunk.length) {
+          if (settings.visualFlash) {
+            const c = document.getElementById("rehearsalCard");
+            c.classList.remove("flash-pulse");
+            void c.offsetWidth;
+            c.classList.add("flash-pulse");
+          }
+          document.getElementById("rehearsalStatusMsg").textContent =
+            rehearsalStage === "study"
+              ? "Clean pass! Click Advance to Curtain → to test your memory."
+              : rehearsalStage === "curtain"
+                ? "Clean pass! Try Blind stage or Next 16 →"
+                : "Flawless blind pass! Ready for Next 16 →";
+        }
+      } else {
+        rehearsalErrors++;
+        const c = document.getElementById("rehearsalCard");
+        c.classList.remove("shake-now");
+        void c.offsetWidth;
+        c.classList.add("shake-now");
+        document.getElementById("rehearsalStatusMsg").textContent = "Wrong digit — try again";
+        renderRehearsalDigits();
+      }
+    }
+
+    /* ---------------- GRAND TRIAL ---------------- */
+    function populateStepSelects() {
+      const s1 = document.getElementById("stepSelect");
+      const s2 = document.getElementById("recordsStepSelect");
+      s1.innerHTML = "";
+      s2.innerHTML = "";
+      TRIAL_STEPS.forEach((step) => {
+        const o1 = document.createElement("option");
+        o1.value = String(step.id);
+        o1.textContent = step.label;
+        s1.appendChild(o1);
+        const o2 = o1.cloneNode(true);
+        s2.appendChild(o2);
+      });
+      s1.value = String(trialStepId);
+      s2.value = String(trialStepId);
+    }
+
+    function getStep(id) {
+      return TRIAL_STEPS.find((s) => s.id === id) || TRIAL_STEPS[0];
+    }
+
+    function getBestForStep(id) {
+      const clean = records.filter((r) => r.stepId === id && r.errors === 0);
+      return clean.length ? clean.sort((a, b) => a.timeMs - b.timeMs)[0] : null;
+    }
+
+    function renderSplits() {
+      const row = document.getElementById("splitsRow");
+      if (!splits.length) {
+        row.innerHTML = "";
+        return;
+      }
+      row.innerHTML = splits
+        .map((s) => `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg" style="background-color: var(--surface-alt); border: 1px solid var(--border);">${s.label}: ${(s.ms / 1000).toFixed(2)}s</span>`)
+        .join("");
+    }
+
+    function renderTrialStage() {
+      const step = getStep(trialStepId);
+      const strict = document.getElementById("strictModeCheck").checked;
+      const target = PI_DECIMALS.slice(0, step.decLen);
+      const disp = document.getElementById("trialDigitsDisplay");
+
+      let html = `<span style="font-weight: 800;">3.</span>`;
+      for (let i = 0; i < target.length; i++) {
+        if (settings.chunkSpacing === 4 && i > 0 && i % 4 === 0) html += " ";
+        const isBookmark = i + 1 === bookmark;
+        const wrapClass = isBookmark ? "bookmark-notch" : "";
+        if (i < trialTyped.length) {
+          html += `<span class="${wrapClass}" style="color: var(--accent);">${trialTyped[i]}</span>`;
+        } else if (i === trialTyped.length && !trialDone) {
+          html += `<span class="${wrapClass}" style="background-color: var(--accent); color: var(--btn-text); border-radius: 3px; padding: 0 2px;">${strict ? "•" : target[i]}</span>`;
+        } else {
+          html += `<span class="${wrapClass}" style="color: var(--accent-soft);">${strict ? "•" : target[i]}</span>`;
+        }
+      }
+      disp.innerHTML = html;
+
+      document.getElementById("hudDigits").textContent = `${trialTyped.length} / ${step.decLen}`;
+      document.getElementById("trialErrorCount").textContent = String(trialErrors);
+      document.getElementById("runProgressBar").style.width = `${(trialTyped.length / step.decLen) * 100}%`;
+
+      const pb = getBestForStep(step.id);
+      document.getElementById("hudPb").textContent = pb ? `${(pb.timeMs / 1000).toFixed(3)}s` : "—";
+      document.getElementById("pacerLabel").textContent = pb
+        ? `Target PB: ${(pb.timeMs / 1000).toFixed(3)}s (${pb.dpm} DPM)`
+        : "No PB recorded for this trial";
+    }
+
+    function tickTimer() {
+      if (!trialStartTime || trialDone) return;
+      const elapsed = performance.now() - trialStartTime;
+      document.getElementById("hudTime").textContent = `${(elapsed / 1000).toFixed(3)}s`;
+      document.getElementById("hudDpm").textContent =
+        trialTyped.length > 0 ? String(Math.round((trialTyped.length / elapsed) * 60000)) : "0";
+
+      const pb = getBestForStep(trialStepId);
+      const marker = document.getElementById("ghostPacerMarker");
+      if (pb) {
+        marker.classList.remove("hidden");
+        const pct = Math.min(100, (elapsed / pb.timeMs) * 100);
+        marker.style.left = `calc(${pct}% - 3px)`;
+      } else {
+        marker.classList.add("hidden");
+      }
+      trialRafId = requestAnimationFrame(tickTimer);
+    }
+
+    function resetTrial() {
+      cancelAnimationFrame(trialRafId);
+      trialTyped = "";
+      trialErrors = 0;
+      trialStartTime = null;
+      lastSplitTime = null;
+      splits = [];
+      trialDone = false;
+      document.getElementById("hudTime").textContent = "0.000s";
+      document.getElementById("hudDpm").textContent = "0";
+      document.getElementById("ghostPacerMarker").classList.add("hidden");
+      document.getElementById("trialHintMsg").textContent = "Timer starts automatically on your first digit keystroke";
+      renderSplits();
+      renderTrialStage();
+    }
+
+    /* Silent background sync with automatic localStorage fallback */
+    async function submitScore(entry) {
+      records.push(entry);
+      saveStorage();
+      try {
+        await fetch("/api/score", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+      } catch (_) {
+        // Silent local fallback
+      }
+      renderPersonalRecords();
+    }
+
+    async function refreshCourtRecords(stepId) {
+      const tbody = document.getElementById("leaderboardTableBody");
+      const badge = document.getElementById("recordsScopeBadge");
+      let rows = [];
+      let label = "Local Ledger";
+
+      try {
+        const res = await fetch(`/api/leaderboard?step=${encodeURIComponent(stepId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.entries) && data.entries.length > 0) {
+            rows = data.entries;
+            label = "Global Ledger";
+          }
+        }
+      } catch (_) {
+        // Silent local fallback
+      }
+
+      if (!rows.length) {
+        rows = records
+          .filter((r) => r.stepId === stepId)
+          .sort((a, b) => a.errors - b.errors || a.timeMs - b.timeMs)
+          .slice(0, 15);
+      }
+
+      badge.textContent = label;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-4 text-center" style="color: var(--ink-muted);">No trials recorded for this act yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(
+          (r, i) => `
+          <tr style="border-top: 1px solid var(--border);">
+            <td class="px-3 py-2 font-bold">#${i + 1}</td>
+            <td class="px-3 py-2 font-bold">${String(r.handle || "Performer").replace(/[<>]/g, "")}</td>
+            <td class="px-3 py-2">${(Number(r.timeMs) / 1000).toFixed(3)}s</td>
+            <td class="px-3 py-2">${r.dpm}</td>
+            <td class="px-3 py-2">${r.errors}</td>
+          </tr>`
+        )
+        .join("");
+    }
+
+    function renderPersonalRecords() {
+      const el = document.getElementById("personalRecordsList");
+      if (!records.length) {
+        el.innerHTML = `<div style="color: var(--ink-muted);">Complete a Grand Trial to log your cumulative 3.14159... records.</div>`;
+        return;
+      }
+      el.innerHTML = records
+        .slice()
+        .reverse()
+        .slice(0, 10)
+        .map((r) => {
+          const step = getStep(r.stepId);
+          const str = `3.${PI_DECIMALS.slice(0, step.decLen)}`;
+          return `<div class="p-2.5 rounded-xl break-all" style="background-color: var(--surface-alt); border: 1px solid var(--border);">
+            <b>${(r.timeMs / 1000).toFixed(3)}s</b> · ${r.dpm} DPM · Errors: ${r.errors}<br/>
+            <span style="color: var(--ink-muted);">${str}</span>
+          </div>`;
+        })
+        .join("");
+    }
+
+    function openVerdict(entry, isNewPb) {
+      let title = "SUSTAINED";
+      let subtitle = `Act ${entry.stepId} completed cleanly.`;
+      if (entry.errors > 0) {
+        title = "CONTEMPT OF COURT";
+        subtitle = `${entry.errors} error(s) logged during the trial.`;
+      } else if (isNewPb) {
+        title = "ACQUITTED";
+        subtitle = "New Personal Best recorded for this act!";
+      }
+      document.getElementById("verdictTitle").textContent = title;
+      document.getElementById("verdictSubtitle").textContent = subtitle;
+      document.getElementById("verdictTime").textContent = `${(entry.timeMs / 1000).toFixed(3)}s`;
+      document.getElementById("verdictDpm").textContent = String(entry.dpm);
+      document.getElementById("verdictErrors").textContent = String(entry.errors);
+      lastVerdictSummary = `OPERA π — FONTAINE | ${title} | Act ${entry.stepId} | ${(entry.timeMs / 1000).toFixed(3)}s | ${entry.dpm} DPM | Errors: ${entry.errors}`;
+
+      const m = document.getElementById("verdictModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function handleTrialInput(digit) {
+      if (!/^[0-9]$/.test(digit) || trialDone) return;
+      const step = getStep(trialStepId);
+      const target = PI_DECIMALS.slice(0, step.decLen);
+
+      if (!trialStartTime) {
+        trialStartTime = performance.now();
+        lastSplitTime = trialStartTime;
+        tickTimer();
+      }
+
+      if (digit === target[trialTyped.length]) {
+        trialTyped += digit;
+
+        // Per-16-digit live split chip
+        if (trialTyped.length % 16 === 0 || trialTyped.length === target.length) {
+          const now = performance.now();
+          const startD = splits.length * 16 + 1;
+          splits.push({ label: `${startD}–${trialTyped.length}`, ms: now - lastSplitTime });
+          lastSplitTime = now;
+          renderSplits();
+        }
+
+        renderTrialStage();
+
+        if (trialTyped.length === target.length) {
+          trialDone = true;
+          cancelAnimationFrame(trialRafId);
+          const timeMs = Math.round(performance.now() - trialStartTime);
+          const dpm = Math.round((target.length / timeMs) * 60000);
+          const prevPb = getBestForStep(step.id);
+          const isNewPb = trialErrors === 0 && (!prevPb || timeMs < prevPb.timeMs);
+
+          const entry = {
+            stepId: step.id,
+            handle: document.getElementById("playerHandleInput").value.trim() || "Performer",
+            timeMs,
+            dpm,
+            errors: trialErrors,
+            ts: Date.now()
+          };
+
+          if (settings.visualFlash) {
+            const c = document.getElementById("trialCard");
+            c.classList.remove("flash-pulse");
+            void c.offsetWidth;
+            c.classList.add("flash-pulse");
+          }
+
+          submitScore(entry);
+          openVerdict(entry, isNewPb);
+        }
+      } else {
+        trialErrors++;
+        const c = document.getElementById("trialCard");
+        c.classList.remove("shake-now");
+        void c.offsetWidth;
+        c.classList.add("shake-now");
+        document.getElementById("trialHintMsg").textContent = "Wrong digit — continue or restart";
+        renderTrialStage();
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const views = {
+        rehearsal: document.getElementById("rehearsalView"),
+        trial: document.getElementById("trialView"),
+        records: document.getElementById("recordsView")
+      };
+      const btns = {
+        rehearsal: document.getElementById("tabRehearsalBtn"),
+        trial: document.getElementById("tabTrialBtn"),
+        records: document.getElementById("tabRecordsBtn")
+      };
+      Object.keys(views).forEach((k) => {
+        if (k === tab) {
+          views[k].classList.remove("hidden");
+          views[k].classList.add("flex");
+          btns[k].classList.add("active-pill");
+        } else {
+          views[k].classList.add("hidden");
+          views[k].classList.remove("flex");
+          btns[k].classList.remove("active-pill");
+        }
+      });
+      if (tab === "rehearsal") updateRehearsalStageUI();
+      if (tab === "trial") {
+        isPeeking = false;
+        const peekHint = document.getElementById("peekShortcutHint");
+        if (peekHint) peekHint.classList.add("hidden");
+        renderTrialStage();
+      }
+      if (tab === "records") {
+        isPeeking = false;
+        const peekHint = document.getElementById("peekShortcutHint");
+        if (peekHint) peekHint.classList.add("hidden");
+        refreshCourtRecords(Number(document.getElementById("recordsStepSelect").value));
+        renderPersonalRecords();
+      }
+    }
+
+    function bumpBookmark() {
+      bookmark += 16;
+      const bm = document.getElementById("hdrBookmarkVal");
+      if (bm) bm.textContent = String(bookmark);
+      saveStorage();
+      renderTrialStage();
+      showToast(`Bookmark moved to digit ${bookmark}`);
+    }
+
+    function bindEvents() {
+      // Tabs
+      document.getElementById("tabRehearsalBtn").addEventListener("click", () => switchTab("rehearsal"));
+      document.getElementById("tabTrialBtn").addEventListener("click", () => switchTab("trial"));
+      document.getElementById("tabRecordsBtn").addEventListener("click", () => switchTab("records"));
+
+      // Theme & Settings Modal
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(settings.theme === "pneuma" ? "ousia" : "pneuma");
+      });
+      document.getElementById("openSettingsBtn").addEventListener("click", () => {
+        const m = document.getElementById("settingsModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      });
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+        const m = document.getElementById("settingsModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+
+      // Settings Toggles
+      document.getElementById("toggleKeypad").addEventListener("change", (e) => {
+        settings.showKeypad = e.target.checked;
+        saveStorage();
+        applySettingsUI();
+      });
+      document.getElementById("chunkSpacingSelect").addEventListener("change", (e) => {
+        settings.chunkSpacing = Number(e.target.value);
+        saveStorage();
+        applySettingsUI();
+      });
+      document.getElementById("toggleVisualFlash").addEventListener("change", (e) => {
+        settings.visualFlash = e.target.checked;
+        saveStorage();
+      });
+
+      // Rehearsal Controls
+      document.querySelectorAll(".stage-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          rehearsalStage = btn.dataset.stage;
+          updateRehearsalStageUI();
+          resetRehearsal();
+        });
+      });
+      document.getElementById("advanceCurtainBtn").addEventListener("click", () => {
+        rehearsalStage = "curtain";
+        updateRehearsalStageUI();
+        resetRehearsal();
+      });
+      document.getElementById("jumpStartBtn").addEventListener("click", () => {
+        chunkStart = 0;
+        updateRehearsalStageUI();
+        resetRehearsal();
+      });
+      document.getElementById("jumpAnchorBtn").addEventListener("click", () => {
+        chunkStart = ANCHOR_END_INDEX;
+        updateRehearsalStageUI();
+        resetRehearsal();
+      });
+      document.getElementById("prevChunkBtn").addEventListener("click", () => {
+        chunkStart = Math.max(0, chunkStart - 16);
+        updateRehearsalStageUI();
+        resetRehearsal();
+      });
+      document.getElementById("nextChunkBtn").addEventListener("click", () => {
+        if (chunkStart + 32 <= PI_DECIMALS.length) {
+          chunkStart += 16;
+        }
+        updateRehearsalStageUI();
+        resetRehearsal();
+      });
+      const peekBtn = document.getElementById("peekHoldBtn");
+      const startPeek = (e) => {
+        e.preventDefault();
+        if (rehearsalStage !== "study") {
+          isPeeking = true;
+          renderRehearsalDigits();
+        }
+      };
+      const stopPeek = () => {
+        if (isPeeking) {
+          isPeeking = false;
+          renderRehearsalDigits();
+        }
+      };
+      peekBtn.addEventListener("mousedown", startPeek);
+      peekBtn.addEventListener("touchstart", startPeek, { passive: false });
+      window.addEventListener("mouseup", stopPeek);
+      window.addEventListener("touchend", stopPeek);
+      peekBtn.addEventListener("mouseleave", stopPeek);
+      document.getElementById("resetRehearsalBtn").addEventListener("click", resetRehearsal);
+
+      // Grand Trial Controls
+      document.getElementById("stepSelect").addEventListener("change", (e) => {
+        trialStepId = Number(e.target.value);
+        document.getElementById("recordsStepSelect").value = String(trialStepId);
+        resetTrial();
+      });
+      document.getElementById("strictModeCheck").addEventListener("change", renderTrialStage);
+      document.getElementById("bumpMarkBtn").addEventListener("click", bumpBookmark);
+      document.getElementById("restartTrialBtn").addEventListener("click", resetTrial);
+
+      // Court Records Filter
+      document.getElementById("recordsStepSelect").addEventListener("change", (e) => {
+        refreshCourtRecords(Number(e.target.value));
+      });
+
+      // Verdict Modal Buttons
+      document.getElementById("copyPlaybillBtn").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = lastVerdictSummary;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Playbill copied!");
+      });
+      document.getElementById("verdictRetryBtn").addEventListener("click", () => {
+        const m = document.getElementById("verdictModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+        resetTrial();
+      });
+      document.getElementById("verdictCloseBtn").addEventListener("click", () => {
+        const m = document.getElementById("verdictModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+    }
+
+    // Global Keyboard Shortcuts
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+      if (e.key === "Tab") {
+        tabPressedAt = Date.now();
+        return;
+      }
+      if (e.key === "Enter" && Date.now() - tabPressedAt < 900) {
+        e.preventDefault();
+        if (activeTab === "trial") resetTrial();
+        else if (activeTab === "rehearsal") resetRehearsal();
+        return;
+      }
+      if (e.key.toLowerCase() === "o") {
+        applyTheme(settings.theme === "pneuma" ? "ousia" : "pneuma");
+        return;
+      }
+      if (e.key.toLowerCase() === "m") {
+        bumpBookmark();
+        return;
+      }
+      if (e.code === "Space" && activeTab === "rehearsal" && rehearsalStage !== "study") {
+        e.preventDefault();
+        if (!isPeeking) {
+          isPeeking = true;
+          renderRehearsalDigits();
+        }
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        if (activeTab === "rehearsal") handleRehearsalInput(e.key);
+        else if (activeTab === "trial") handleTrialInput(e.key);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space" && isPeeking) {
+        isPeeking = false;
+        renderRehearsalDigits();
+      }
+    });
+
+    window.onload = function () {
+      loadStorage();
+      applyTheme(settings.theme || "pneuma");
+      spawnBubbles();
+      buildKeypad("rehearsalKeypadWrap", handleRehearsalInput);
+      buildKeypad("trialKeypadWrap", handleTrialInput);
+      populateStepSelects();
+      bindEvents();
+      updateRehearsalStageUI();
+      applySettingsUI();
+      renderPersonalRecords();
+      refreshCourtRecords(trialStepId);
+    };
+  </script>
+</body>
+</html>
